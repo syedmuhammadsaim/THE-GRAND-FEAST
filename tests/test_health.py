@@ -20,14 +20,13 @@ def _make_test_client(tmp_path: Path) -> TestClient:
 
 
 def test_root_endpoint(tmp_path: Path) -> None:
-    """Root endpoint returns application metadata and running status."""
+    """Root endpoint renders the home page with brand identity."""
     with _make_test_client(tmp_path) as client:
         response = client.get("/")
         assert response.status_code == 200
-        payload = response.json()
-        assert payload["app"] == "THE GRAND FEAST"
-        assert payload["tagline"] == "One Destination. Every Craving."
-        assert payload["status"] == "running"
+        assert "text/html" in response.headers.get("content-type", "")
+        assert "THE GRAND FEAST" in response.text
+        assert "One Destination. Every Craving." in response.text
 
 
 def test_health_endpoints(tmp_path: Path) -> None:

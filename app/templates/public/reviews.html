@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Reviews</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Guest Reviews &amp; Feedback</h1>
+        <p class="text-cream opacity-85 mb-0">Only moderated, approved guest reviews are published here.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h3 class="text-burgundy mb-3">Approved Guest Reviews</h3>
+                <div class="tgf-empty-state">
+                    <i class="bi bi-chat-square-quote fs-1 text-burgundy mb-2 d-block"></i>
+                    <h5>No Published Reviews Yet</h5>
+                    <p class="text-muted mb-0">
+                        Verified customer reviews submitted after orders and approved by moderation will appear here.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="tgf-card p-4">
+                    <h4 class="text-burgundy mb-2">Share Your Experience</h4>
+                    <p class="small text-muted mb-3">
+                        Review submission is linked to verified customer accounts and orders (enabled in Phase 4 &amp; Phase 7).
+                    </p>
+                    <form onsubmit="event.preventDefault(); window.tgfNotify('Review submission will be activated with customer accounts in Phase 4.');">
+                        <div class="mb-3">
+                            <label for="reviewName" class="form-label small fw-semibold">Your Name</label>
+                            <input id="reviewName" type="text" class="form-control" placeholder="Full Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reviewRating" class="form-label small fw-semibold">Star Rating</label>
+                            <select id="reviewRating" class="form-select">
+                                <option value="5">5 Stars — Exceptional</option>
+                                <option value="4">4 Stars — Very Good</option>
+                                <option value="3">3 Stars — Good</option>
+                                <option value="2">2 Stars — Fair</option>
+                                <option value="1">1 Star — Needs Improvement</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reviewComment" class="form-label small fw-semibold">Your Review</label>
+                            <textarea id="reviewComment" rows="4" class="form-control" placeholder="Tell us about your meal and service..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-burgundy w-100">Submit for Moderation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

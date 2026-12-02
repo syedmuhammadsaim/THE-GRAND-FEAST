@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ heading }}</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">{{ heading }}</h1>
+        <p class="text-cream opacity-85 mb-0">{{ subtitle }}</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="tgf-card p-4 p-lg-5 mx-auto" style="max-width: 860px;">
+            {% for section in sections %}
+            <div class="mb-4 {% if not loop.last %}pb-3 border-bottom{% endif %}">
+                <h4 class="text-burgundy mb-2">{{ section.title }}</h4>
+                <p class="text-muted mb-0">{{ section.body }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,438 @@
+/* ==========================================================================
+   THE GRAND FEAST — Brand Design System
+   Tagline: One Destination. Every Craving.
+   Colors: Deep Burgundy (#641E2B), Warm Cream (#FFF8EF), Rich Gold (#D4A64A),
+           Charcoal (#242424), White (#FFFFFF)
+   Typography: Playfair Display (Headings), Poppins (Body)
+   ========================================================================== */
+
+:root {
+    --tgf-burgundy: #641E2B;
+    --tgf-burgundy-dark: #4A141F;
+    --tgf-burgundy-soft: rgba(100, 30, 43, 0.08);
+    --tgf-cream: #FFF8EF;
+    --tgf-cream-dark: #F5EAD9;
+    --tgf-gold: #D4A64A;
+    --tgf-gold-dark: #B88B32;
+    --tgf-gold-soft: rgba(212, 166, 74, 0.16);
+    --tgf-charcoal: #242424;
+    --tgf-muted: #5C5552;
+    --tgf-white: #FFFFFF;
+    --tgf-border: rgba(100, 30, 43, 0.14);
+    --tgf-shadow-sm: 0 4px 16px rgba(36, 36, 36, 0.06);
+    --tgf-shadow-md: 0 12px 32px rgba(36, 36, 36, 0.10);
+    --tgf-shadow-lg: 0 20px 48px rgba(74, 20, 31, 0.18);
+    --tgf-radius-sm: 0.5rem;
+    --tgf-radius-md: 0.875rem;
+    --tgf-radius-lg: 1.25rem;
+    --tgf-transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Base Typography & Surface */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--tgf-cream);
+    color: var(--tgf-charcoal);
+    line-height: 1.65;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--tgf-charcoal);
+    letter-spacing: -0.01em;
+}
+
+.text-burgundy { color: var(--tgf-burgundy) !important; }
+.text-gold { color: var(--tgf-gold) !important; }
+.text-cream { color: var(--tgf-cream) !important; }
+.bg-burgundy { background-color: var(--tgf-burgundy) !important; }
+.bg-burgundy-dark { background-color: var(--tgf-burgundy-dark) !important; }
+.bg-cream { background-color: var(--tgf-cream) !important; }
+.bg-cream-dark { background-color: var(--tgf-cream-dark) !important; }
+.bg-charcoal { background-color: var(--tgf-charcoal) !important; }
+
+/* Accessibility focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--tgf-gold);
+    outline-offset: 2px;
+}
+
+/* Announcement / Top Bar */
+.tgf-topbar {
+    background-color: var(--tgf-burgundy-dark);
+    color: var(--tgf-cream);
+    font-size: 0.8125rem;
+    border-bottom: 1px solid rgba(212, 166, 74, 0.25);
+}
+
+.tgf-topbar a {
+    color: var(--tgf-gold);
+    text-decoration: none;
+}
+
+.tgf-topbar a:hover {
+    text-decoration: underline;
+}
+
+/* Navbar */
+.tgf-navbar {
+    background-color: rgba(255, 248, 239, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--tgf-border);
+    transition: var(--tgf-transition);
+}
+
+.tgf-navbar.scrolled {
+    box-shadow: var(--tgf-shadow-sm);
+}
+
+.tgf-brand-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--tgf-burgundy);
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+}
+
+.tgf-brand-tagline {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--tgf-gold-dark);
+    font-weight: 600;
+}
+
+.tgf-navbar .nav-link {
+    font-weight: 500;
+    font-size: 0.925rem;
+    color: var(--tgf-charcoal);
+    padding: 0.5rem 0.85rem;
+    position: relative;
+    transition: var(--tgf-transition);
+}
+
+.tgf-navbar .nav-link:hover,
+.tgf-navbar .nav-link.active {
+    color: var(--tgf-burgundy);
+}
+
+.tgf-navbar .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.2rem;
+    height: 2px;
+    background-color: var(--tgf-gold);
+    border-radius: 2px;
+}
+
+/* Buttons */
+.btn-burgundy {
+    background-color: var(--tgf-burgundy);
+    border-color: var(--tgf-burgundy);
+    color: var(--tgf-white);
+    font-weight: 500;
+    padding: 0.65rem 1.5rem;
+    border-radius: var(--tgf-radius-sm);
+    transition: var(--tgf-transition);
+}
+
+.btn-burgundy:hover,
+.btn-burgundy:focus {
+    background-color: var(--tgf-burgundy-dark);
+    border-color: var(--tgf-burgundy-dark);
+    color: var(--tgf-white);
+    transform: translateY(-1px);
+    box-shadow: var(--tgf-shadow-sm);
+}
+
+.btn-gold {
+    background-color: var(--tgf-gold);
+    border-color: var(--tgf-gold);
+    color: var(--tgf-charcoal);
+    font-weight: 600;
+    padding: 0.65rem 1.5rem;
+    border-radius: var(--tgf-radius-sm);
+    transition: var(--tgf-transition);
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+    background-color: var(--tgf-gold-dark);
+    border-color: var(--tgf-gold-dark);
+    color: var(--tgf-white);
+    transform: translateY(-1px);
+}
+
+.btn-outline-burgundy {
+    border: 1.5px solid var(--tgf-burgundy);
+    color: var(--tgf-burgundy);
+    font-weight: 500;
+    padding: 0.6rem 1.4rem;
+    border-radius: var(--tgf-radius-sm);
+    transition: var(--tgf-transition);
+}
+
+.btn-outline-burgundy:hover {
+    background-color: var(--tgf-burgundy);
+    color: var(--tgf-white);
+}
+
+/* Hero Section */
+.tgf-hero {
+    background: linear-gradient(135deg, var(--tgf-burgundy-dark) 0%, var(--tgf-burgundy) 58%, #7C2636 100%);
+    color: var(--tgf-white);
+    position: relative;
+    overflow: hidden;
+    padding: 5.5rem 0 4.5rem;
+}
+
+.tgf-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 80% 20%, rgba(212, 166, 74, 0.18) 0%, transparent 48%),
+                      radial-gradient(circle at 15% 85%, rgba(255, 248, 239, 0.08) 0%, transparent 40%);
+    pointer-events: none;
+}
+
+.tgf-hero h1 {
+    color: var(--tgf-white);
+    font-size: clamp(2.25rem, 4.2vw, 3.65rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.tgf-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(212, 166, 74, 0.16);
+    border: 1px solid rgba(212, 166, 74, 0.45);
+    color: var(--tgf-gold);
+    padding: 0.35rem 0.95rem;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tgf-hero-showcase {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 166, 74, 0.3);
+    border-radius: var(--tgf-radius-lg);
+    padding: 1.75rem;
+    backdrop-filter: blur(8px);
+}
+
+/* Page Header Banner (Subpages) */
+.tgf-page-header {
+    background: linear-gradient(135deg, var(--tgf-burgundy-dark) 0%, var(--tgf-burgundy) 100%);
+    color: var(--tgf-white);
+    padding: 3.5rem 0;
+    border-bottom: 3px solid var(--tgf-gold);
+}
+
+.tgf-page-header h1 {
+    color: var(--tgf-white);
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+}
+
+.tgf-breadcrumb .breadcrumb-item,
+.tgf-breadcrumb .breadcrumb-item a {
+    color: rgba(255, 248, 239, 0.8);
+    text-decoration: none;
+    font-size: 0.875rem;
+}
+
+.tgf-breadcrumb .breadcrumb-item.active {
+    color: var(--tgf-gold);
+}
+
+/* Section Headers */
+.tgf-section {
+    padding: 4.5rem 0;
+}
+
+.tgf-section-eyebrow {
+    display: inline-block;
+    color: var(--tgf-gold-dark);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+}
+
+.tgf-section-title {
+    font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+    font-weight: 700;
+    color: var(--tgf-burgundy);
+    margin-bottom: 0.75rem;
+}
+
+.tgf-divider {
+    width: 64px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tgf-burgundy), var(--tgf-gold));
+    border-radius: 3px;
+}
+
+/* Cards */
+.tgf-card {
+    background-color: var(--tgf-white);
+    border: 1px solid var(--tgf-border);
+    border-radius: var(--tgf-radius-md);
+    box-shadow: var(--tgf-shadow-sm);
+    transition: var(--tgf-transition);
+    overflow: hidden;
+}
+
+.tgf-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--tgf-shadow-md);
+    border-color: rgba(212, 166, 74, 0.45);
+}
+
+.tgf-food-thumb {
+    position: relative;
+    height: 200px;
+    background: linear-gradient(135deg, var(--tgf-cream-dark) 0%, #EFE0C9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tgf-food-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tgf-badge-gold {
+    background-color: var(--tgf-gold);
+    color: var(--tgf-charcoal);
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+}
+
+.tgf-badge-burgundy {
+    background-color: var(--tgf-burgundy);
+    color: var(--tgf-white);
+    font-weight: 500;
+    font-size: 0.72rem;
+}
+
+.tgf-price {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--tgf-burgundy);
+}
+
+.tgf-price-old {
+    text-decoration: line-through;
+    color: var(--tgf-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+/* Category Pill */
+.tgf-category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+    border-radius: 50rem;
+    background-color: var(--tgf-white);
+    border: 1px solid var(--tgf-border);
+    color: var(--tgf-charcoal);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--tgf-transition);
+    cursor: pointer;
+}
+
+.tgf-category-pill:hover,
+.tgf-category-pill.active {
+    background-color: var(--tgf-burgundy);
+    border-color: var(--tgf-burgundy);
+    color: var(--tgf-white);
+}
+
+/* Empty State & Alerts */
+.tgf-empty-state {
+    background-color: var(--tgf-white);
+    border: 1.5px dashed var(--tgf-border);
+    border-radius: var(--tgf-radius-lg);
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+/* Footer */
+.tgf-footer {
+    background-color: var(--tgf-charcoal);
+    color: rgba(255, 248, 239, 0.84);
+    border-top: 4px solid var(--tgf-gold);
+}
+
+.tgf-footer h5,
+.tgf-footer h6 {
+    color: var(--tgf-white);
+    font-family: 'Playfair Display', Georgia, serif;
+}
+
+.tgf-footer a {
+    color: rgba(255, 248, 239, 0.78);
+    text-decoration: none;
+    transition: var(--tgf-transition);
+}
+
+.tgf-footer a:hover {
+    color: var(--tgf-gold);
+}
+
+.tgf-footer-bottom {
+    border-top: 1px solid rgba(255, 248, 239, 0.12);
+    font-size: 0.85rem;
+}
+
+/* Subtle Reveal Animation */
+@keyframes tgfFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tgf-fade-up {
+    animation: tgfFadeUp 0.5s ease-out both;
+}
+
+/* Mobile adjustments */
+@media (max-width: 767.98px) {
+    .tgf-hero {
+        padding: 3.5rem 0 3rem;
+    }
+    .tgf-section {
+        padding: 3rem 0;
+    }
+}

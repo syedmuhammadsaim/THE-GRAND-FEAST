@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Deals &amp; Offers</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Special Deals &amp; Combo Offers</h1>
+        <p class="text-cream opacity-85 mb-0">Daily offers, weekly specials, family deals, and server-validated promo codes in PKR.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="row g-4">
+            {% for deal in deals %}
+            <div class="col-md-6">
+                <div class="tgf-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge tgf-badge-burgundy">{{ deal.deal_type }}</span>
+                            <span class="badge tgf-badge-gold">{{ deal.discount_label }}</span>
+                        </div>
+                        <h4 class="text-burgundy mb-2">{{ deal.title }}</h4>
+                        <p class="text-muted small mb-3">{{ deal.description }}</p>
+                    </div>
+                    <div class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-muted">
+                            {% if deal.min_order %}
+                            <span>Min. Order: <strong>PKR {{ "{:,}".format(deal.min_order) }}</strong></span>
+                            {% else %}
+                            <span>No minimum order</span>
+                            {% endif %}
+                        </div>
+                        {% if deal.coupon_code %}
+                        <span class="badge text-bg-light border font-monospace px-3 py-2">Code: {{ deal.coupon_code }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="tgf-empty-state">
+                    <i class="bi bi-tags fs-1 text-burgundy mb-2 d-block"></i>
+                    <h5>No Active Deals Right Now</h5>
+                    <p class="text-muted mb-0">Check back soon or browse our full menu for daily dishes.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

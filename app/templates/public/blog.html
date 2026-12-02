@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Blog</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Culinary Journal &amp; Stories</h1>
+        <p class="text-cream opacity-85 mb-0">Chef insights, seasonal recipes, spice heritage, and news from THE GRAND FEAST.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <form method="get" action="/blog" class="row g-2 mb-4">
+            <div class="col-md-6">
+                <input type="search" name="q" value="{{ search_query | default('') }}" class="form-control" placeholder="Search articles by title or topic...">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">All Topics</option>
+                    {% for cat in blog_categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-burgundy">Filter Articles</button>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for post in posts %}
+            <div class="col-md-6 col-lg-4">
+                <article class="tgf-card h-100 d-flex flex-column">
+                    <div class="tgf-food-thumb">
+                        <img src="{{ post.cover_image }}" alt="{{ post.title }}" loading="lazy">
+                        <span class="badge tgf-badge-gold position-absolute top-0 start-0 m-3">{{ post.category }}</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-person me-1"></i>{{ post.author }} &middot; {{ post.published_at }}
+                        </div>
+                        <h5 class="mb-2">{{ post.title }}</h5>
+                        <p class="small text-muted flex-grow-1">{{ post.excerpt }}</p>
+                        <a href="/blog/{{ post.slug }}" class="btn btn-outline-burgundy btn-sm align-self-start">
+                            Read Article <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="tgf-empty-state">
+                    <i class="bi bi-newspaper fs-1 text-burgundy mb-2 d-block"></i>
+                    <h5>No Articles Found</h5>
+                    <p class="text-muted mb-0">Try a different search keyword or reset your topic filter.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+<!-- Top Announcement Bar -->
+<div class="tgf-topbar py-2 d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <i class="bi bi-stars text-gold me-1"></i>
+            <span>Welcome to <strong>THE GRAND FEAST</strong> — One Destination. Every Craving.</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span><i class="bi bi-currency-exchange text-gold me-1"></i> All Prices in PKR</span>
+            <a href="/deals"><i class="bi bi-tag-fill me-1"></i> Today's Deals</a>
+            <a href="/contact"><i class="bi bi-chat-dots me-1"></i> Contact Us</a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Navigation -->
+<nav class="navbar navbar-expand-lg tgf-navbar sticky-top" aria-label="Primary Navigation">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <img src="/static/icons/logo.svg" alt="THE GRAND FEAST" width="42" height="42">
+            <div>
+                <div class="tgf-brand-title">THE GRAND FEAST</div>
+                <div class="tgf-brand-tagline">One Destination. Every Craving.</div>
+            </div>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#tgfMainNav" aria-controls="tgfMainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="tgfMainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'home' %}active{% endif %}" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'menu' %}active{% endif %}" href="/menu">Menu</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'deals' %}active{% endif %}" href="/deals">Deals</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'about' %}active{% endif %}" href="/about">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'gallery' %}active{% endif %}" href="/gallery">Gallery</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'blog' %}active{% endif %}" href="/blog">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'reviews' %}active{% endif %}" href="/reviews">Reviews</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_page == 'contact' %}active{% endif %}" href="/contact">Contact</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="/menu" class="btn btn-burgundy btn-sm px-3">
+                    <i class="bi bi-bag-heart me-1"></i> Explore Menu
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

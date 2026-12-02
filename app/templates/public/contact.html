@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Contact</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Contact THE GRAND FEAST</h1>
+        <p class="text-cream opacity-85 mb-0">Questions, event catering, or table inquiries — our team is ready to assist.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="tgf-card p-4 h-100">
+                    <h4 class="text-burgundy mb-3">Restaurant Information</h4>
+                    <p class="small text-muted mb-4">
+                        Contact details, opening hours, and location map coordinates are configurable from Website Settings in the Admin Panel.
+                    </p>
+                    <ul class="list-unstyled d-grid gap-3 small">
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-geo-alt-fill text-burgundy fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Address</div>
+                                <div class="text-muted">Configured via Admin Website Settings</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-telephone-fill text-burgundy fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Phone &amp; WhatsApp</div>
+                                <div class="text-muted">Configured via Admin Website Settings</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-envelope-fill text-burgundy fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Email</div>
+                                <div class="text-muted">Configured via Admin Website Settings</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-clock-fill text-burgundy fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Opening Hours</div>
+                                <div class="text-muted">Configured via Admin Website Settings</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="tgf-card p-4">
+                    <h4 class="text-burgundy mb-3">Send Us an Inquiry</h4>
+                    <form onsubmit="event.preventDefault(); window.tgfNotify('Inquiry form UI ready — server-side JSON persistence will be wired in Phase 5.');">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contactName" class="form-label small fw-semibold">Full Name</label>
+                                <input id="contactName" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactEmail" class="form-label small fw-semibold">Email Address</label>
+                                <input id="contactEmail" type="email" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactPhone" class="form-label small fw-semibold">Phone Number</label>
+                                <input id="contactPhone" type="tel" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactSubject" class="form-label small fw-semibold">Subject</label>
+                                <input id="contactSubject" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="contactMessage" class="form-label small fw-semibold">Message</label>
+                                <textarea id="contactMessage" rows="5" class="form-control" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-burgundy px-4">
+                                    <i class="bi bi-send me-1"></i> Send Inquiry
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

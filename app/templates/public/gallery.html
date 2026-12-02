@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Gallery</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Restaurant &amp; Culinary Gallery</h1>
+        <p class="text-cream opacity-85 mb-0">Signature dishes, warm interiors, private events, and memorable celebrations.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button type="button" class="tgf-category-pill active" data-gallery-filter="all">All</button>
+            <button type="button" class="tgf-category-pill" data-gallery-filter="food">Food</button>
+            <button type="button" class="tgf-category-pill" data-gallery-filter="interior">Restaurant Interior</button>
+            <button type="button" class="tgf-category-pill" data-gallery-filter="events">Events &amp; Occasions</button>
+        </div>
+
+        <div class="row g-4">
+            {% for item in gallery_items %}
+            <div class="col-sm-6 col-lg-4" data-gallery-category="{{ item.category }}">
+                <div class="tgf-card h-100">
+                    <div class="tgf-food-thumb">
+                        <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                        <span class="badge tgf-badge-burgundy position-absolute top-0 start-0 m-3 text-capitalize">{{ item.category }}</span>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="mb-1">{{ item.title }}</h6>
+                        <p class="small text-muted mb-0">{{ item.caption }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

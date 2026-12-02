@@ -5,10 +5,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
+from app.api.public import router as public_router
 from app.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging_config import configure_logging
@@ -68,21 +68,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             name="static",
         )
 
-    # Routers
+    # Routers (health first, then public pages; catch-all legal slug is inside public_router)
     app.include_router(health_router)
-
-    @app.get("/", include_in_schema=False)
-    async def root() -> JSONResponse:
-        return JSONResponse(
-            content={
-                "app": resolved_settings.app_name,
-                "tagline": resolved_settings.app_tagline,
-                "version": resolved_settings.app_version,
-                "status": "running",
-                "health": "/health",
-                "docs": "/docs" if resolved_settings.app_debug else None,
-            }
-        )
+    app.include_router(public_router)
 
     return app
 

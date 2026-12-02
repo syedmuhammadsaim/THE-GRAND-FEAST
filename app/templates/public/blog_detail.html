@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/blog">Blog</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ post.category }}</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">{{ post.title }}</h1>
+        <p class="text-cream opacity-85 mb-0">By {{ post.author }} &middot; {{ post.published_at }}</p>
+    </div>
+</section>
+
+<section class="tgf-section bg-white">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <img src="{{ post.cover_image }}" alt="{{ post.title }}" class="img-fluid rounded-4 mb-4 w-100" style="max-height: 360px; object-fit: cover;">
+                <p class="lead text-burgundy fw-medium">{{ post.excerpt }}</p>
+                <div class="text-muted">
+                    {% for paragraph in post.body %}
+                    <p>{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+                <a href="/blog" class="btn btn-outline-burgundy mt-3"><i class="bi bi-arrow-left me-1"></i> Back to All Articles</a>
+            </div>
+            <div class="col-lg-4">
+                <div class="tgf-card p-4">
+                    <h5 class="text-burgundy mb-3">Related Articles</h5>
+                    <div class="d-grid gap-3">
+                        {% for rel in related_posts %}
+                        <a href="/blog/{{ rel.slug }}" class="text-decoration-none border-bottom pb-2">
+                            <div class="small text-gold fw-semibold">{{ rel.category }}</div>
+                            <div class="fw-medium text-charcoal">{{ rel.title }}</div>
+                        </a>
+                        {% else %}
+                        <p class="small text-muted mb-0">More culinary stories coming soon.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

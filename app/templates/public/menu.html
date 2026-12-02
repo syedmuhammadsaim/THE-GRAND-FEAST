@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <nav class="tgf-breadcrumb mb-2" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Menu</li>
+            </ol>
+        </nav>
+        <h1 class="mb-2">Our Complete Menu</h1>
+        <p class="text-cream opacity-85 mb-0">Explore 17 curated categories — all prices displayed transparently in PKR.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <!-- Search, Price & Sort Controls -->
+        <form method="get" action="/menu" class="tgf-card p-3 p-md-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="menuSearchInput" class="form-label small fw-semibold">Search Dishes</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-cream"><i class="bi bi-search text-burgundy"></i></span>
+                        <input id="menuSearchInput" name="q" type="search" class="form-control" value="{{ search_query | default('') }}" placeholder="Biryani, Pizza, BBQ, Coffee...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="menuCategorySelect" class="form-label small fw-semibold">Category</label>
+                    <select id="menuCategorySelect" name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="menuMaxPrice" class="form-label small fw-semibold">Max Price (PKR)</label>
+                    <input id="menuMaxPrice" name="max_price" type="number" min="0" step="100" class="form-control" value="{{ max_price | default('') }}" placeholder="e.g. 2500">
+                </div>
+                <div class="col-md-3">
+                    <label for="menuSortSelect" class="form-label small fw-semibold">Sort By</label>
+                    <div class="d-flex gap-2">
+                        <select id="menuSortSelect" name="sort" class="form-select">
+                            <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Featured</option>
+                            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+                        </select>
+                        <button type="submit" class="btn btn-burgundy">Apply</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Category Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="/menu" class="tgf-category-pill {% if not selected_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="/menu?category={{ cat | urlencode }}" class="tgf-category-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <!-- Menu Grid -->
+        {% if menu_items %}
+        <div id="menuItemsGrid" class="row g-4">
+            {% for item in menu_items %}
+            <div class="col-md-6 col-lg-4" data-menu-item data-name="{{ item.name }}" data-category="{{ item.category }}" data-description="{{ item.description }}" data-price="{{ item.price }}">
+                <div class="tgf-card h-100 d-flex flex-column">
+                    <div class="tgf-food-thumb">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+                        {% if item.is_available %}
+                        <span class="badge bg-success position-absolute top-0 end-0 m-3">Available</span>
+                        {% else %}
+                        <span class="badge bg-secondary position-absolute top-0 end-0 m-3">Unavailable</span>
+                        {% endif %}
+                        {% if item.tag %}
+                        <span class="badge tgf-badge-gold position-absolute top-0 start-0 m-3">{{ item.tag }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+                            <span>{{ item.category }}</span>
+                            <span><i class="bi bi-clock me-1"></i>{{ item.prep_time }} min</span>
+                        </div>
+                        <h5 class="mb-2">{{ item.name }}</h5>
+                        <p class="small text-muted flex-grow-1">{{ item.description }}</p>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <span class="badge text-bg-light border">{{ "Vegetarian" if item.is_veg else "Non-Veg" }}</span>
+                            {% if item.allergens %}
+                            <span class="badge text-bg-light border">Allergens: {{ item.allergens }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <div>
+                                <span class="tgf-price">PKR {{ "{:,}".format(item.price) }}</span>
+                                {% if item.old_price %}
+                                <span class="tgf-price-old ms-1">PKR {{ "{:,}".format(item.old_price) }}</span>
+                                {% endif %}
+                            </div>
+                            <button type="button" class="btn btn-burgundy btn-sm" {% if not item.is_available %}disabled{% endif %} data-add-to-cart data-item-name="{{ item.name }}">
+                                <i class="bi bi-bag-plus me-1"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div id="menuEmptyState" class="tgf-empty-state d-none mt-4">
+            <i class="bi bi-search fs-1 text-burgundy mb-2 d-block"></i>
+            <h5>No Matching Dishes</h5>
+            <p class="text-muted mb-3">Try clearing your search filter or exploring another category.</p>
+            <a href="/menu" class="btn btn-outline-burgundy btn-sm">Reset Filters</a>
+        </div>
+        {% else %}
+        <div class="tgf-empty-state">
+            <i class="bi bi-journal-x fs-1 text-burgundy mb-2 d-block"></i>
+            <h5>No Dishes Found</h5>
+            <p class="text-muted mb-3">No menu items matched your current filter criteria.</p>
+            <a href="/menu" class="btn btn-burgundy btn-sm">View All Menu Items</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
