@@ -13,6 +13,7 @@ from app.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging_config import configure_logging
 from app.core.middleware import RequestLoggingMiddleware, SecurityHeadersMiddleware
+from app.storage.registry import StorageManager
 
 
 @asynccontextmanager
@@ -21,6 +22,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     logger = logging.getLogger("the_grand_feast")
     settings.ensure_directories()
+    StorageManager(settings.data_path).initialize_collections()
     logger.info(
         "Starting %s v%s (%s) | JSON storage root: %s",
         settings.app_name,
