@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/static/css/grand-feast.css" rel="stylesheet">
+</head>
+<body class="bg-cream">
+    <nav class="navbar bg-burgundy navbar-dark px-4 border-bottom border-warning">
+        <span class="navbar-brand fw-bold font-display">
+            <i class="bi bi-fire text-gold me-2"></i>Kitchen Display System
+        </span>
+        <span class="small text-cream">{{ staff.full_name }} ({{ staff.role.value }})</span>
+    </nav>
+
+    <main class="container-fluid px-4 py-4">
+        <div class="row g-3">
+            {% set columns = [
+                ("New Orders", board.new_orders, "confirmed", "Confirm"),
+                ("Confirmed", board.confirmed_orders, "preparing", "Start Preparing"),
+                ("Preparing", board.preparing_orders, "ready_for_pickup", "Mark Ready"),
+                ("Ready for Pickup", board.ready_orders, None, None)
+            ] %}
+            {% for title, orders, next_status, action_label in columns %}
+            <div class="col-md-6 col-xl-3">
+                <div class="tgf-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h5 class="text-burgundy mb-0">{{ title }}</h5>
+                        <span class="badge tgf-badge-gold">{{ orders|length }}</span>
+                    </div>
+                    <div class="d-grid gap-3">
+                        {% for o in orders %}
+                        <div class="border rounded-3 p-3 {% if o.is_priority %}border-danger bg-light{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="font-monospace">{{ o.order_number }}</strong>
+                                {% if o.is_priority %}<span class="badge bg-danger">PRIORITY</span>{% endif %}
+                            </div>
+                            <div class="small text-muted mb-2">Prep: {{ o.estimated_prep_minutes }} min</div>
+                            <ul class="list-unstyled small mb-2">
+                                {% for item in o["items"] %}
+                                <li>{{ item.quantity }}x {{ item.product_name }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% if o.order_notes %}
+                            <div class="small text-burgundy mb-2"><strong>Note:</strong> {{ o.order_notes }}</div>
+                            {% endif %}
+                            <div class="d-flex gap-2">
+                                {% if next_status %}
+                                <button class="btn btn-burgundy btn-sm flex-grow-1" onclick="advanceOrder('{{ o.id }}', '{{ next_status }}')">{{ action_label }}</button>
+                                {% endif %}
+                                <button class="btn btn-outline-danger btn-sm" onclick="togglePriority('{{ o.id }}', {{ 'false' if o.is_priority else 'true' }})" title="Toggle Priority">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="small text-muted text-center py-3 mb-0">No orders in this queue.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script>
+    async function advanceOrder(id, status) {
+        const res = await fetch(`/api/kitchen/orders/${id}/status`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({status})
+        });
+        if (res.ok) window.location.reload();
+    }
+    async function togglePriority(id, isPriority) {
+        const res = await fetch(`/api/kitchen/orders/${id}/priority`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({is_priority: isPriority})
+        });
+        if (res.ok) window.location.reload();
+    }
+    try {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${proto}//${location.host}/ws/kitchen`);
+        ws.onmessage = () => window.location.reload();
+    } catch (_) {}
+    </script>
+</body>
+</html>
