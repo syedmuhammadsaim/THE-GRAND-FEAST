@@ -1,0 +1,83 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="tgf-card p-4 mb-4">
+            <h5 class="text-burgundy mb-3">Add Category</h5>
+            <form id="adminCatForm" class="d-grid gap-2">
+                <input name="name" type="text" class="form-control form-control-sm" placeholder="Category Name" required>
+                <input name="display_order" type="number" class="form-control form-control-sm" value="0">
+                <button type="submit" class="btn btn-burgundy btn-sm">Create Category</button>
+            </form>
+        </div>
+        <div class="tgf-card p-4">
+            <h5 class="text-burgundy mb-3">Add Product (PKR)</h5>
+            <form id="adminProdForm" class="d-grid gap-2">
+                <input name="name" type="text" class="form-control form-control-sm" placeholder="Dish Name" required>
+                <select name="category_id" class="form-select form-select-sm" required>
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+                <input name="regular_price_pkr" type="number" class="form-control form-control-sm" placeholder="Price (PKR)" required min="1">
+                <input name="stock_quantity" type="number" class="form-control form-control-sm" placeholder="Initial Stock" value="50" min="0">
+                <textarea name="description" rows="2" class="form-control form-control-sm" placeholder="Short description"></textarea>
+                <button type="submit" class="btn btn-burgundy btn-sm">Create Product</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="tgf-card p-4">
+            <h5 class="text-burgundy mb-3">Menu Products ({{ products|length }})</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small">
+                    <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Available</th></tr></thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td class="fw-medium">{{ p.name }}</td>
+                            <td>{{ p.category_name }}</td>
+                            <td>PKR {{ "{:,}".format(p.effective_price_pkr) }}</td>
+                            <td>{{ p.stock_quantity }}</td>
+                            <td>{{ "Yes" if p.is_available else "No" }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-muted text-center py-3">No products added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById("adminCatForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: f.name.value, display_order: parseInt(f.display_order.value || "0", 10)})
+    });
+    if (res.ok) window.location.reload();
+    else window.tgfNotify("Failed to create category", "error");
+});
+document.getElementById("adminProdForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const res = await fetch("/api/products", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: f.name.value,
+            category_id: f.category_id.value,
+            regular_price_pkr: parseInt(f.regular_price_pkr.value, 10),
+            stock_quantity: parseInt(f.stock_quantity.value || "50", 10),
+            description: f.description.value
+        })
+    });
+    if (res.ok) window.location.reload();
+    else window.tgfNotify("Failed to create product", "error");
+});
+</script>
+{% endblock %}

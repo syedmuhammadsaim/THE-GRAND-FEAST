@@ -11,6 +11,7 @@ from app.core.permissions import UserRole
 from app.core.security import hash_token
 from app.models.customer import Customer
 from app.models.staff import StaffSession, StaffUser
+from app.services.audit_service import AuditService
 from app.services.cart_service import CartService
 from app.services.catalog_service import CatalogService
 from app.services.checkout_service import CheckoutService
@@ -18,6 +19,7 @@ from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
 from app.services.order_service import OrderService
 from app.services.payment_service import PaymentService
+from app.services.staff_auth_service import StaffAuthService
 from app.services.upload_service import UploadService
 from app.storage.json_store import JsonStore
 from app.storage.registry import StorageManager
@@ -76,6 +78,16 @@ def get_order_service(settings: Settings = Depends(get_app_settings)) -> OrderSe
 def get_payment_service(settings: Settings = Depends(get_app_settings)) -> PaymentService:
     """Provide PaymentService bound to the configured JSON data path."""
     return PaymentService(settings)
+
+
+def get_staff_auth_service(settings: Settings = Depends(get_app_settings)) -> StaffAuthService:
+    """Provide StaffAuthService bound to the configured JSON data path."""
+    return StaffAuthService(settings)
+
+
+def get_audit_service(settings: Settings = Depends(get_app_settings)) -> AuditService:
+    """Provide AuditService bound to the configured JSON data path."""
+    return AuditService(settings)
 
 
 def get_optional_customer(

@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="tgf-card p-4">
+    <h4 class="text-burgundy mb-3">Registered Customers ({{ customers|length }})</h4>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle small">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td>{{ c.full_name }}</td>
+                    <td>{{ c.email }}</td>
+                    <td>{{ c.phone }}</td>
+                    <td><span class="badge {% if c.is_active %}bg-success{% else %}bg-secondary{% endif %}">{{ "Active" if c.is_active else "Inactive" }}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-burgundy" onclick="toggleCust('{{ c.id }}', {{ 'false' if c.is_active else 'true' }})">
+                            {{ "Deactivate" if c.is_active else "Activate" }}
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-3">No customers registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function toggleCust(id, isActive) {
+    const res = await fetch(`/api/admin/customers/${id}/status`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({is_active: isActive})
+    });
+    if (res.ok) window.location.reload();
+}
+</script>
+{% endblock %}

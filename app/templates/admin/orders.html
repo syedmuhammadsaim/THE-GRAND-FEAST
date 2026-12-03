@@ -1,0 +1,59 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="tgf-card p-4">
+    <h4 class="text-burgundy mb-3">Orders &amp; Payment Verification</h4>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle small">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Order Status</th><th>Payment</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for o in orders %}
+                {% set tx = payments_by_order.get(o.id) %}
+                <tr>
+                    <td class="font-monospace"><a href="/orders/{{ o.order_number }}/invoice" target="_blank">{{ o.order_number }}</a></td>
+                    <td>{{ o.customer_name }}<br><span class="text-muted">{{ o.customer_phone }}</span></td>
+                    <td class="fw-semibold">PKR {{ "{:,}".format(o.total_pkr) }}</td>
+                    <td><span class="badge tgf-badge-gold">{{ o.order_status.value }}</span></td>
+                    <td>{{ o.payment_method.value }}<br><span class="badge text-bg-light border">{{ o.payment_status.value }}</span></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% if o.order_status.value == 'pending' %}
+                            <button class="btn btn-sm btn-outline-burgundy" onclick="setOrderStatus('{{ o.id }}', 'confirmed')">Confirm</button>
+                            {% elif o.order_status.value == 'confirmed' %}
+                            <button class="btn btn-sm btn-outline-burgundy" onclick="setOrderStatus('{{ o.id }}', 'preparing')">Prepare</button>
+                            {% endif %}
+                            {% if tx and o.payment_status.value != 'paid' %}
+                            <button class="btn btn-sm btn-outline-success" onclick="verifyPay('{{ tx.id }}', true)">Mark Paid</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-muted text-center py-3">No orders found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function setOrderStatus(id, status) {
+    const res = await fetch(`/api/orders/${id}/status`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({status})
+    });
+    if (res.ok) window.location.reload();
+    else window.tgfNotify("Status transition not allowed", "error");
+}
+async function verifyPay(payId, approved) {
+    const res = await fetch(`/api/payments/${payId}/verify`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({approved})
+    });
+    if (res.ok) window.location.reload();
+    else window.tgfNotify("Unable to verify payment", "error");
+}
+</script>
+{% endblock %}

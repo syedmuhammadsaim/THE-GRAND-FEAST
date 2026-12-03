@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<h2 class="text-burgundy mb-4">Operations Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Total Revenue</div>
+            <div class="fs-4 fw-bold text-burgundy">PKR {{ "{:,}".format(summary.total_revenue_pkr) }}</div>
+            <div class="small text-muted">Today: PKR {{ "{:,}".format(summary.today_revenue_pkr) }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Orders</div>
+            <div class="fs-4 fw-bold text-burgundy">{{ summary.total_orders }}</div>
+            <div class="small text-muted">Pending: {{ summary.pending_orders }} &middot; Completed: {{ summary.completed_orders }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Customers</div>
+            <div class="fs-4 fw-bold text-burgundy">{{ summary.total_customers }}</div>
+            <div class="small text-muted">Registered Accounts</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Products &amp; Stock</div>
+            <div class="fs-4 fw-bold text-burgundy">{{ summary.total_products }}</div>
+            <div class="small {% if summary.low_stock_count > 0 %}text-danger fw-semibold{% else %}text-muted{% endif %}">Low Stock: {{ summary.low_stock_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="tgf-card p-4">
+            <h5 class="text-burgundy mb-3">Recent Orders</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for o in summary.recent_orders %}
+                        <tr>
+                            <td class="font-monospace">{{ o.order_number }}</td>
+                            <td>{{ o.customer_name }}</td>
+                            <td>PKR {{ "{:,}".format(o.total_pkr) }}</td>
+                            <td><span class="badge tgf-badge-gold">{{ o.order_status }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted text-center py-3">No orders recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="tgf-card p-4">
+            <h5 class="text-burgundy mb-3">Low Stock Alerts</h5>
+            <ul class="list-group list-group-flush small">
+                {% for p in summary.low_stock_products %}
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>{{ p.name }}</span>
+                    <span class="badge bg-danger">{{ p.stock_quantity }} left</span>
+                </li>
+                {% else %}
+                <li class="list-group-item px-0 text-muted">All products are sufficiently stocked.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
