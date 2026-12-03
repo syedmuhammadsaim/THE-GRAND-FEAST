@@ -99,7 +99,7 @@
                                 <span class="tgf-price-old ms-1">PKR {{ "{:,}".format(item.old_price) }}</span>
                                 {% endif %}
                             </div>
-                            <button type="button" class="btn btn-burgundy btn-sm" {% if not item.is_available %}disabled{% endif %} data-add-to-cart data-item-name="{{ item.name }}">
+                            <button type="button" class="btn btn-burgundy btn-sm" {% if not item.is_available %}disabled{% endif %} data-add-to-cart data-product-id="{{ item.id }}" data-item-name="{{ item.name }}">
                                 <i class="bi bi-bag-plus me-1"></i> Add to Cart
                             </button>
                         </div>

@@ -122,11 +122,27 @@
         });
     }
 
-    // Add-to-cart preview feedback (full server-side cart wired in Phase 6)
+    // Add-to-cart server API integration
     document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
+            const productId = btn.dataset.productId || "";
             const itemName = btn.dataset.itemName || "Item";
-            window.tgfNotify(`${itemName} selected — full cart & checkout will be enabled in Phase 6.`);
+            if (!productId || productId.startsWith("shw-")) {
+                window.tgfNotify(`${itemName} is a showcase item — add live products via Admin to order.`, "error");
+                return;
+            }
+            try {
+                const res = await fetch("/api/cart/items", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ product_id: productId, quantity: 1 })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || "Could not add item to cart.");
+                window.tgfNotify(`${itemName} added to cart (Total: PKR ${data.cart.total_pkr.toLocaleString()}).`);
+            } catch (err) {
+                window.tgfNotify(err.message, "error");
+            }
         });
     });
 })();

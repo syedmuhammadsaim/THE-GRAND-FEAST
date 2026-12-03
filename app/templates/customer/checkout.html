@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <h1 class="mb-2">Checkout</h1>
+        <p class="text-cream opacity-85 mb-0">Complete your delivery details and payment method.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        {% if cart.items %}
+        <div id="checkoutContainer" class="row g-4">
+            <div class="col-lg-7">
+                <div class="tgf-card p-4">
+                    <h4 class="text-burgundy mb-3">Delivery &amp; Payment Details</h4>
+                    <form id="checkoutForm">
+                        <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input name="full_name" type="text" class="form-control" value="{{ current_customer.full_name if current_customer else '' }}" required minlength="2">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone Number</label>
+                                <input name="phone" type="tel" class="form-control" value="{{ current_customer.phone if current_customer else '' }}" required minlength="7">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Email Address</label>
+                                <input name="email" type="email" class="form-control" value="{{ current_customer.email if current_customer else '' }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Delivery Address</label>
+                                <input name="delivery_address" type="text" class="form-control" placeholder="House, Street, Block / Phase" required minlength="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Area / Sector</label>
+                                <input name="area" type="text" class="form-control" placeholder="e.g. Gulberg, DHA">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">City</label>
+                                <input name="city" type="text" class="form-control" value="Lahore" required minlength="2">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Delivery Instructions (Optional)</label>
+                                <input name="delivery_instructions" type="text" class="form-control" placeholder="Gate code, landmark, call on arrival...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Order Notes (Optional)</label>
+                                <input name="order_notes" type="text" class="form-control" placeholder="Spice level, allergies, cutlery...">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Payment Method</label>
+                                <select name="payment_method" class="form-select">
+                                    <option value="cash_on_delivery">Cash on Delivery</option>
+                                    <option value="manual_bank_transfer">Manual Bank Transfer</option>
+                                    <option value="online_gateway">Online Payment Gateway</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Payment Reference (if Bank Transfer)</label>
+                                <input name="payment_reference" type="text" class="form-control" placeholder="Transaction / IBFT Reference">
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button id="placeOrderBtn" type="submit" class="btn btn-burgundy btn-lg w-100">
+                                    Place Order (PKR {{ "{:,}".format(cart.total_pkr) }})
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="tgf-card p-4">
+                    <h5 class="text-burgundy mb-3">Order Summary</h5>
+                    <ul class="list-group list-group-flush small mb-3">
+                        {% for item in cart.items %}
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>{{ item.quantity }}x {{ item.product_name }}</span>
+                            <span>PKR {{ "{:,}".format(item.line_total_pkr) }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="d-grid gap-2 small">
+                        <div class="d-flex justify-content-between"><span>Subtotal</span><span>PKR {{ "{:,}".format(cart.subtotal_pkr) }}</span></div>
+                        {% if cart.discount_pkr > 0 %}
+                        <div class="d-flex justify-content-between text-success"><span>Discount</span><span>- PKR {{ "{:,}".format(cart.discount_pkr) }}</span></div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between"><span>Delivery</span><span>PKR {{ "{:,}".format(cart.delivery_charge_pkr) }}</span></div>
+                        <div class="d-flex justify-content-between"><span>Tax</span><span>PKR {{ "{:,}".format(cart.tax_pkr) }}</span></div>
+                        <hr class="my-1">
+                        <div class="d-flex justify-content-between fw-bold fs-6 text-burgundy">
+                            <span>Total Payable</span><span>PKR {{ "{:,}".format(cart.total_pkr) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="tgf-empty-state mx-auto" style="max-width: 560px;">
+            <i class="bi bi-cart-x fs-1 text-burgundy mb-2 d-block"></i>
+            <h5>Your Cart is Empty</h5>
+            <p class="text-muted mb-3">Please add items to your cart before proceeding to checkout.</p>
+            <a href="/menu" class="btn btn-burgundy">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("checkoutForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById("placeOrderBtn");
+    btn.disabled = true;
+    const payload = {
+        full_name: form.full_name.value.trim(),
+        phone: form.phone.value.trim(),
+        email: form.email.value.trim(),
+        delivery_address: form.delivery_address.value.trim(),
+        area: form.area.value.trim(),
+        city: form.city.value.trim(),
+        delivery_instructions: form.delivery_instructions.value.trim() || null,
+        order_notes: form.order_notes.value.trim() || null,
+        payment_method: form.payment_method.value,
+        payment_reference: form.payment_reference.value.trim() || null,
+        idempotency_key: form.idempotency_key.value
+    };
+    try {
+        const res = await fetch("/api/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Order submission failed.");
+        const ord = data.order;
+        const waBtn = data.whatsapp_url
+            ? `<a href="${data.whatsapp_url}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm mt-2"><i class="bi bi-whatsapp me-1"></i> Send Summary on WhatsApp</a>`
+            : "";
+        document.getElementById("checkoutContainer").innerHTML = `
+            <div class="col-12">
+                <div class="tgf-card p-5 text-center mx-auto" style="max-width: 640px;">
+                    <i class="bi bi-check-circle-fill fs-1 text-success mb-3 d-block"></i>
+                    <h3 class="text-burgundy mb-2">Order Received!</h3>
+                    <p class="mb-2">Order Number: <strong class="font-monospace">${ord.order_number}</strong></p>
+                    <p class="text-muted small mb-3">Total: <strong>PKR ${ord.total_pkr.toLocaleString()}</strong> &middot; Status: <strong>${ord.order_status}</strong></p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="/menu" class="btn btn-burgundy btn-sm">Back to Menu</a>
+                        ${waBtn}
+                    </div>
+                </div>
+            </div>
+        `;
+    } catch (err) {
+        window.tgfNotify(err.message, "error");
+        btn.disabled = false;
+    }
+});
+</script>
+{% endblock %}

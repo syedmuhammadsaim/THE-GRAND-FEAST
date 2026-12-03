@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <h1 class="mb-2">Your Shopping Cart</h1>
+        <p class="text-cream opacity-85 mb-0">All prices, discounts, delivery charges, and taxes are verified on our server in PKR.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div id="cartContent">
+            {% if cart.items %}
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="tgf-card p-4">
+                        <h4 class="text-burgundy mb-3">Selected Dishes</h4>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr class="small text-muted">
+                                        <th>Item</th>
+                                        <th>Unit Price</th>
+                                        <th style="width: 140px;">Quantity</th>
+                                        <th>Total</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart.items %}
+                                    <tr>
+                                        <td class="fw-medium">{{ item.product_name }}</td>
+                                        <td>PKR {{ "{:,}".format(item.unit_price_pkr) }}</td>
+                                        <td>
+                                            <div class="input-group input-group-sm">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateCartQty('{{ item.product_id }}', {{ item.quantity - 1 }})">-</button>
+                                                <input type="text" class="form-control text-center" value="{{ item.quantity }}" readonly>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateCartQty('{{ item.product_id }}', {{ item.quantity + 1 }})">+</button>
+                                            </div>
+                                        </td>
+                                        <td class="fw-semibold text-burgundy">PKR {{ "{:,}".format(item.line_total_pkr) }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-danger" type="button" onclick="updateCartQty('{{ item.product_id }}', 0)" aria-label="Remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="tgf-card p-4 mb-3">
+                        <h5 class="text-burgundy mb-3">Promo Code</h5>
+                        <form id="couponForm" class="d-flex gap-2">
+                            <input id="couponCodeInput" type="text" class="form-control form-control-sm" value="{{ cart.coupon_code | default('') }}" placeholder="Enter coupon code" required>
+                            <button type="submit" class="btn btn-outline-burgundy btn-sm">Apply</button>
+                        </form>
+                        {% if cart.coupon_code %}
+                        <div class="small text-success mt-2 d-flex justify-content-between align-items-center">
+                            <span>Applied: <strong>{{ cart.coupon_code }}</strong></span>
+                            <button type="button" class="btn btn-link btn-sm text-danger p-0" onclick="removeCoupon()">Remove</button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="tgf-card p-4">
+                        <h5 class="text-burgundy mb-3">Order Summary</h5>
+                        <div class="d-grid gap-2 small mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Subtotal</span>
+                                <span>PKR {{ "{:,}".format(cart.subtotal_pkr) }}</span>
+                            </div>
+                            {% if cart.discount_pkr > 0 %}
+                            <div class="d-flex justify-content-between text-success">
+                                <span>Discount</span>
+                                <span>- PKR {{ "{:,}".format(cart.discount_pkr) }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="d-flex justify-content-between">
+                                <span>Delivery Charge</span>
+                                <span>PKR {{ "{:,}".format(cart.delivery_charge_pkr) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Tax</span>
+                                <span>PKR {{ "{:,}".format(cart.tax_pkr) }}</span>
+                            </div>
+                            <hr class="my-1">
+                            <div class="d-flex justify-content-between fs-6 fw-bold text-burgundy">
+                                <span>Final Total</span>
+                                <span>PKR {{ "{:,}".format(cart.total_pkr) }}</span>
+                            </div>
+                        </div>
+                        <a href="/checkout" class="btn btn-burgundy w-100">Proceed to Checkout</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="tgf-empty-state mx-auto" style="max-width: 560px;">
+                <i class="bi bi-bag-x fs-1 text-burgundy mb-2 d-block"></i>
+                <h5>Your Cart is Empty</h5>
+                <p class="text-muted mb-3">Browse our 17 menu categories to add freshly prepared dishes.</p>
+                <a href="/menu" class="btn btn-burgundy">Explore Menu</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function updateCartQty(productId, qty) {
+    const res = await fetch("/api/cart/items", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: productId, quantity: Math.max(0, qty) })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        window.tgfNotify(data.error?.message || "Unable to update cart.", "error");
+        return;
+    }
+    window.location.reload();
+}
+
+async function removeCoupon() {
+    await fetch("/api/cart/coupon", { method: "DELETE" });
+    window.location.reload();
+}
+
+document.getElementById("couponForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = document.getElementById("couponCodeInput").value.trim();
+    const res = await fetch("/api/cart/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        window.tgfNotify(data.error?.message || "Invalid coupon code.", "error");
+        return;
+    }
+    window.location.reload();
+});
+</script>
+{% endblock %}

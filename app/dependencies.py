@@ -11,7 +11,9 @@ from app.core.permissions import UserRole
 from app.core.security import hash_token
 from app.models.customer import Customer
 from app.models.staff import StaffSession, StaffUser
+from app.services.cart_service import CartService
 from app.services.catalog_service import CatalogService
+from app.services.checkout_service import CheckoutService
 from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
 from app.services.upload_service import UploadService
@@ -52,6 +54,16 @@ def get_content_service(settings: Settings = Depends(get_app_settings)) -> Conte
 def get_upload_service(settings: Settings = Depends(get_app_settings)) -> UploadService:
     """Provide UploadService bound to the configured upload directory."""
     return UploadService(settings)
+
+
+def get_cart_service(settings: Settings = Depends(get_app_settings)) -> CartService:
+    """Provide CartService bound to the configured JSON data path."""
+    return CartService(settings)
+
+
+def get_checkout_service(settings: Settings = Depends(get_app_settings)) -> CheckoutService:
+    """Provide CheckoutService bound to the configured JSON data path."""
+    return CheckoutService(settings)
 
 
 def get_optional_customer(
