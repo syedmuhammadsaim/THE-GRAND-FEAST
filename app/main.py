@@ -7,6 +7,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.api.customer.routes import router as customer_api_router
+from app.api.customer.web import router as customer_web_router
 from app.api.health import router as health_router
 from app.api.public import router as public_router
 from app.config import Settings, get_settings
@@ -70,8 +72,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             name="static",
         )
 
-    # Routers (health first, then public pages; catch-all legal slug is inside public_router)
+    # Routers (health & API & account routes before catch-all public legal slug)
     app.include_router(health_router)
+    app.include_router(customer_api_router)
+    app.include_router(customer_web_router)
     app.include_router(public_router)
 
     return app

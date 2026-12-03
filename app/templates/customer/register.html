@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <h1 class="mb-2">Create Customer Account</h1>
+        <p class="text-cream opacity-85 mb-0">Save delivery addresses, track orders, and manage your dining preferences.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="tgf-card p-4 p-lg-5 mx-auto" style="max-width: 520px;">
+            <h3 class="text-burgundy mb-3">Join THE GRAND FEAST</h3>
+
+            {% if error_message %}
+            <div class="alert alert-danger small" role="alert">{{ error_message }}</div>
+            {% endif %}
+
+            <form method="post" action="/account/register">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="mb-3">
+                    <label for="regName" class="form-label small fw-semibold">Full Name</label>
+                    <input id="regName" name="full_name" type="text" class="form-control" value="{{ form_data.full_name if form_data else '' }}" required minlength="2">
+                </div>
+                <div class="mb-3">
+                    <label for="regEmail" class="form-label small fw-semibold">Email Address</label>
+                    <input id="regEmail" name="email" type="email" class="form-control" value="{{ form_data.email if form_data else '' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="regPhone" class="form-label small fw-semibold">Phone Number</label>
+                    <input id="regPhone" name="phone" type="tel" class="form-control" value="{{ form_data.phone if form_data else '' }}" required minlength="7">
+                </div>
+                <div class="mb-4">
+                    <label for="regPassword" class="form-label small fw-semibold">Password (min. 8 characters)</label>
+                    <input id="regPassword" name="password" type="password" class="form-control" required minlength="8">
+                </div>
+                <button type="submit" class="btn btn-burgundy w-100 mb-3">Create Account</button>
+                <div class="text-center small">
+                    Already registered? <a href="/account/login" class="text-burgundy fw-semibold text-decoration-none">Sign in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

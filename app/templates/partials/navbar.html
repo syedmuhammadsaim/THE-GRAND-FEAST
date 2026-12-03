@@ -57,8 +57,17 @@
             </ul>
 
             <div class="d-flex align-items-center gap-2">
+                {% if current_customer %}
+                <a href="/account" class="btn btn-outline-burgundy btn-sm px-3">
+                    <i class="bi bi-person-circle me-1"></i> Account
+                </a>
+                {% else %}
+                <a href="/account/login" class="btn btn-outline-burgundy btn-sm px-3">
+                    <i class="bi bi-person me-1"></i> Sign In
+                </a>
+                {% endif %}
                 <a href="/menu" class="btn btn-burgundy btn-sm px-3">
-                    <i class="bi bi-bag-heart me-1"></i> Explore Menu
+                    <i class="bi bi-bag-heart me-1"></i> Menu
                 </a>
             </div>
         </div>
