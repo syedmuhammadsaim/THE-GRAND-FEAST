@@ -146,6 +146,9 @@ class CheckoutService:
             ],
         )
         created = self.order_repo.create(order)
+        from app.services.payment_service import PaymentService
+
+        PaymentService(self.settings).get_or_create_for_order(created)
         self.cart_service.clear_cart(cart_token)
         return created, False
 

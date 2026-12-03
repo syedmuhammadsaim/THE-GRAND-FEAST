@@ -15,6 +15,7 @@ from app.dependencies import (
     get_app_settings,
     get_customer_auth_service,
     get_optional_customer,
+    get_order_service,
 )
 from app.models.customer import Customer
 from app.schemas.customer import (
@@ -27,6 +28,7 @@ from app.schemas.customer import (
     ResetPasswordRequest,
 )
 from app.services.customer_auth_service import CustomerAuthService
+from app.services.order_service import OrderService
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
@@ -275,13 +277,15 @@ async def account_dashboard(
     request: Request,
     settings: Settings = Depends(get_app_settings),
     customer: Customer | None = Depends(get_optional_customer),
+    order_service: OrderService = Depends(get_order_service),
 ) -> HTMLResponse | RedirectResponse:
     if customer is None:
         return RedirectResponse(url="/account/login", status_code=303)
+    orders = order_service.list_orders(customer_id=customer.id, page=1, page_size=20).items
     return templates.TemplateResponse(
         request,
         "customer/account.html",
-        _web_ctx(request, settings, "My Account", customer=customer),
+        _web_ctx(request, settings, "My Account", customer=customer, customer_orders=orders),
     )
 
 

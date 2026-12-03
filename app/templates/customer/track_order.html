@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tgf-page-header">
+    <div class="container">
+        <h1 class="mb-2">Track Your Order</h1>
+        <p class="text-cream opacity-85 mb-0">Enter your order number and phone number to view live preparation &amp; delivery status.</p>
+    </div>
+</section>
+
+<section class="tgf-section">
+    <div class="container">
+        <div class="tgf-card p-4 mx-auto mb-4" style="max-width: 680px;">
+            <form method="get" action="/track" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label for="trackOrderNum" class="form-label small fw-semibold">Order Number</label>
+                    <input id="trackOrderNum" name="order_number" type="text" class="form-control" value="{{ order_number_value }}" placeholder="TGF-20261203-..." required>
+                </div>
+                <div class="col-md-4">
+                    <label for="trackPhone" class="form-label small fw-semibold">Phone Number</label>
+                    <input id="trackPhone" name="phone" type="tel" class="form-control" value="{{ phone_value }}" placeholder="03001234567">
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-burgundy">Track</button>
+                </div>
+            </form>
+            {% if error_message %}
+            <div class="alert alert-danger small mt-3 mb-0">{{ error_message }}</div>
+            {% endif %}
+        </div>
+
+        {% if tracked_order %}
+        <div class="tgf-card p-4 mx-auto" style="max-width: 680px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="text-burgundy mb-0 font-monospace">{{ tracked_order.order_number }}</h4>
+                    <small class="text-muted">Estimated prep: {{ tracked_order.estimated_prep_minutes }} min</small>
+                </div>
+                <span class="badge tgf-badge-gold fs-6 text-capitalize">{{ tracked_order.order_status.value.replace('_', ' ') }}</span>
+            </div>
+            <div class="small mb-3">
+                <strong>Total:</strong> PKR {{ "{:,}".format(tracked_order.total_pkr) }} &middot;
+                <strong>Payment:</strong> {{ tracked_order.payment_method.value.replace('_', ' ').title() }} ({{ tracked_order.payment_status.value.replace('_', ' ').title() }})
+            </div>
+            <h6 class="text-burgundy mb-2">Status Timeline</h6>
+            <ul class="list-group list-group-flush small mb-3">
+                {% for h in tracked_order.status_history %}
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span><strong class="text-capitalize">{{ h.status.value.replace('_', ' ') }}</strong>{% if h.note %} — {{ h.note }}{% endif %}</span>
+                    <span class="text-muted">{{ h.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <a href="/orders/{{ tracked_order.order_number }}/invoice{% if phone_value %}?phone={{ phone_value | urlencode }}{% endif %}" class="btn btn-outline-burgundy btn-sm">
+                <i class="bi bi-printer me-1"></i> View Printable Invoice
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

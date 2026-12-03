@@ -16,6 +16,8 @@ from app.services.catalog_service import CatalogService
 from app.services.checkout_service import CheckoutService
 from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
+from app.services.order_service import OrderService
+from app.services.payment_service import PaymentService
 from app.services.upload_service import UploadService
 from app.storage.json_store import JsonStore
 from app.storage.registry import StorageManager
@@ -64,6 +66,16 @@ def get_cart_service(settings: Settings = Depends(get_app_settings)) -> CartServ
 def get_checkout_service(settings: Settings = Depends(get_app_settings)) -> CheckoutService:
     """Provide CheckoutService bound to the configured JSON data path."""
     return CheckoutService(settings)
+
+
+def get_order_service(settings: Settings = Depends(get_app_settings)) -> OrderService:
+    """Provide OrderService bound to the configured JSON data path."""
+    return OrderService(settings)
+
+
+def get_payment_service(settings: Settings = Depends(get_app_settings)) -> PaymentService:
+    """Provide PaymentService bound to the configured JSON data path."""
+    return PaymentService(settings)
 
 
 def get_optional_customer(

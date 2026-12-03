@@ -134,10 +134,31 @@
                 </div>
 
                 <div class="tgf-card p-4">
-                    <h4 class="text-burgundy mb-2">Order History</h4>
+                    <h4 class="text-burgundy mb-3">Order History</h4>
+                    {% if customer_orders %}
+                    <div class="d-grid gap-3">
+                        {% for ord in customer_orders %}
+                        <div class="border rounded-3 p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                            <div>
+                                <div class="fw-semibold font-monospace">{{ ord.order_number }}</div>
+                                <div class="small text-muted">
+                                    PKR {{ "{:,}".format(ord.total_pkr) }} &middot;
+                                    <span class="text-capitalize">{{ ord.order_status.value.replace('_', ' ') }}</span> &middot;
+                                    {{ ord.created_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="/track?order_number={{ ord.order_number }}" class="btn btn-outline-burgundy btn-sm">Track</a>
+                                <a href="/orders/{{ ord.order_number }}/invoice" class="btn btn-burgundy btn-sm">Invoice</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
                     <p class="small text-muted mb-0">
-                        Your completed and active orders will appear here once ordering and checkout are enabled in Phase 6 &amp; Phase 7.
+                        You have not placed any orders yet. <a href="/menu" class="text-burgundy fw-semibold">Browse our menu</a> to order.
                     </p>
+                    {% endif %}
                 </div>
             </div>
         </div>

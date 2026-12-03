@@ -14,7 +14,9 @@ from app.api.customer.web import router as customer_web_router
 from app.api.health import router as health_router
 from app.api.orders.cart import router as cart_api_router
 from app.api.orders.checkout import router as checkout_api_router
+from app.api.orders.routes import router as orders_api_router
 from app.api.orders.web import router as orders_web_router
+from app.api.payments.routes import router as payments_api_router
 from app.api.public import router as public_router
 from app.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
@@ -85,6 +87,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(customer_web_router)
     app.include_router(cart_api_router)
     app.include_router(checkout_api_router)
+    app.include_router(orders_api_router)
+    app.include_router(payments_api_router)
     app.include_router(orders_web_router)
     app.include_router(public_router)
 
