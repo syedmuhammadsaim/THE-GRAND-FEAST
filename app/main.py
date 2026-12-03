@@ -13,10 +13,13 @@ from app.api.catalog import router as catalog_router
 from app.api.content import router as content_router
 from app.api.customer.routes import router as customer_api_router
 from app.api.customer.web import router as customer_web_router
+from app.api.delivery.routes import router as delivery_api_router
+from app.api.delivery.web import router as delivery_web_router
 from app.api.health import router as health_router
 from app.api.inventory import router as inventory_router
 from app.api.kitchen.routes import router as kitchen_api_router
 from app.api.kitchen.web import router as kitchen_web_router
+from app.api.notifications.routes import router as notifications_api_router
 from app.api.orders.cart import router as cart_api_router
 from app.api.orders.checkout import router as checkout_api_router
 from app.api.orders.routes import router as orders_api_router
@@ -93,6 +96,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(inventory_router)
     app.include_router(kitchen_api_router)
     app.include_router(kitchen_web_router)
+    app.include_router(delivery_api_router)
+    app.include_router(delivery_web_router)
+    app.include_router(notifications_api_router)
     app.include_router(customer_api_router)
     app.include_router(customer_web_router)
     app.include_router(cart_api_router)

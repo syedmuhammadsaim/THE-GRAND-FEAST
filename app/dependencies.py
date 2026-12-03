@@ -17,8 +17,10 @@ from app.services.catalog_service import CatalogService
 from app.services.checkout_service import CheckoutService
 from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
+from app.services.delivery_service import DeliveryService
 from app.services.inventory_service import InventoryService
 from app.services.kitchen_service import KitchenService
+from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 from app.services.payment_service import PaymentService
 from app.services.staff_auth_service import StaffAuthService
@@ -100,6 +102,18 @@ def get_inventory_service(settings: Settings = Depends(get_app_settings)) -> Inv
 def get_kitchen_service(settings: Settings = Depends(get_app_settings)) -> KitchenService:
     """Provide KitchenService bound to the configured JSON data path."""
     return KitchenService(settings)
+
+
+def get_delivery_service(settings: Settings = Depends(get_app_settings)) -> DeliveryService:
+    """Provide DeliveryService bound to the configured JSON data path."""
+    return DeliveryService(settings)
+
+
+def get_notification_service(
+    settings: Settings = Depends(get_app_settings),
+) -> NotificationService:
+    """Provide NotificationService bound to the configured JSON data path."""
+    return NotificationService(settings)
 
 
 def get_optional_customer(
