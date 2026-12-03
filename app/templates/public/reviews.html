@@ -19,6 +19,31 @@
         <div class="row g-4">
             <div class="col-lg-7">
                 <h3 class="text-burgundy mb-3">Approved Guest Reviews</h3>
+                {% if approved_reviews %}
+                <div class="d-grid gap-3">
+                    {% for rev in approved_reviews %}
+                    <div class="tgf-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-semibold text-burgundy">
+                                {{ rev.customer_name }}
+                                {% if rev.is_verified_order %}
+                                <span class="badge tgf-badge-gold ms-1">Verified Order</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-gold">
+                                {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-0">{{ rev.comment }}</p>
+                        {% if rev.admin_reply %}
+                        <div class="mt-3 p-3 bg-cream rounded-3 small">
+                            <strong class="text-burgundy">Restaurant Response:</strong> {{ rev.admin_reply }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
                 <div class="tgf-empty-state">
                     <i class="bi bi-chat-square-quote fs-1 text-burgundy mb-2 d-block"></i>
                     <h5>No Published Reviews Yet</h5>
@@ -26,21 +51,22 @@
                         Verified customer reviews submitted after orders and approved by moderation will appear here.
                     </p>
                 </div>
+                {% endif %}
             </div>
             <div class="col-lg-5">
                 <div class="tgf-card p-4">
                     <h4 class="text-burgundy mb-2">Share Your Experience</h4>
                     <p class="small text-muted mb-3">
-                        Review submission is linked to verified customer accounts and orders (enabled in Phase 4 &amp; Phase 7).
+                        All submitted reviews are moderated before being published.
                     </p>
-                    <form onsubmit="event.preventDefault(); window.tgfNotify('Review submission will be activated with customer accounts in Phase 4.');">
+                    <form id="tgfReviewForm">
                         <div class="mb-3">
                             <label for="reviewName" class="form-label small fw-semibold">Your Name</label>
-                            <input id="reviewName" type="text" class="form-control" placeholder="Full Name" required>
+                            <input id="reviewName" name="customer_name" type="text" class="form-control" placeholder="Full Name" required minlength="2">
                         </div>
                         <div class="mb-3">
                             <label for="reviewRating" class="form-label small fw-semibold">Star Rating</label>
-                            <select id="reviewRating" class="form-select">
+                            <select id="reviewRating" name="rating" class="form-select">
                                 <option value="5">5 Stars — Exceptional</option>
                                 <option value="4">4 Stars — Very Good</option>
                                 <option value="3">3 Stars — Good</option>
@@ -50,7 +76,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="reviewComment" class="form-label small fw-semibold">Your Review</label>
-                            <textarea id="reviewComment" rows="4" class="form-control" placeholder="Tell us about your meal and service..." required></textarea>
+                            <textarea id="reviewComment" name="comment" rows="4" class="form-control" placeholder="Tell us about your meal and service..." required minlength="5"></textarea>
                         </div>
                         <button type="submit" class="btn btn-burgundy w-100">Submit for Moderation</button>
                     </form>
@@ -59,4 +85,31 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("tgfReviewForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        customer_name: form.customer_name.value.trim(),
+        rating: parseInt(form.rating.value, 10),
+        comment: form.comment.value.trim()
+    };
+    try {
+        const res = await fetch("/api/reviews", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Could not submit review.");
+        window.tgfNotify(data.message || "Review submitted for moderation.");
+        form.reset();
+    } catch (err) {
+        window.tgfNotify(err.message, "error");
+    }
+});
+</script>
 {% endblock %}

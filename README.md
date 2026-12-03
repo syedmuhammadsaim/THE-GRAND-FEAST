@@ -8,13 +8,13 @@ A full-stack Python-powered Restaurant Website & Management System built with **
 
 ## Project Status
 
-Currently at **Phase 4: Customer Authentication**.
+Currently at **Phase 5: Menu and Content Management**.
 
 - [x] Phase 1: Project Foundation and Architecture
 - [x] Phase 2: Brand and Frontend
 - [x] Phase 3: JSON Storage Engine
 - [x] Phase 4: Customer Authentication
-- [ ] Phase 5: Menu and Content Management
+- [x] Phase 5: Menu and Content Management
 - [ ] Phase 6: Cart and Checkout
 - [ ] Phase 7: Order and Payment System
 - [ ] Phase 8: Complete Admin Panel

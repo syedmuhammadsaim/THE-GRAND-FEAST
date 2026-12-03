@@ -58,27 +58,27 @@
             <div class="col-lg-7">
                 <div class="tgf-card p-4">
                     <h4 class="text-burgundy mb-3">Send Us an Inquiry</h4>
-                    <form onsubmit="event.preventDefault(); window.tgfNotify('Inquiry form UI ready — server-side JSON persistence will be wired in Phase 5.');">
+                    <form id="tgfContactForm">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="contactName" class="form-label small fw-semibold">Full Name</label>
-                                <input id="contactName" type="text" class="form-control" required>
+                                <input id="contactName" name="full_name" type="text" class="form-control" required minlength="2">
                             </div>
                             <div class="col-md-6">
                                 <label for="contactEmail" class="form-label small fw-semibold">Email Address</label>
-                                <input id="contactEmail" type="email" class="form-control" required>
+                                <input id="contactEmail" name="email" type="email" class="form-control" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="contactPhone" class="form-label small fw-semibold">Phone Number</label>
-                                <input id="contactPhone" type="tel" class="form-control">
+                                <input id="contactPhone" name="phone" type="tel" class="form-control">
                             </div>
                             <div class="col-md-6">
                                 <label for="contactSubject" class="form-label small fw-semibold">Subject</label>
-                                <input id="contactSubject" type="text" class="form-control" required>
+                                <input id="contactSubject" name="subject" type="text" class="form-control" required minlength="2">
                             </div>
                             <div class="col-12">
                                 <label for="contactMessage" class="form-label small fw-semibold">Message</label>
-                                <textarea id="contactMessage" rows="5" class="form-control" required></textarea>
+                                <textarea id="contactMessage" name="message" rows="5" class="form-control" required minlength="5"></textarea>
                             </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-burgundy px-4">
@@ -92,4 +92,33 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("tgfContactForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        full_name: form.full_name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim() || null,
+        subject: form.subject.value.trim(),
+        message: form.message.value.trim()
+    };
+    try {
+        const res = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Could not send inquiry.");
+        window.tgfNotify(data.message || "Inquiry sent successfully.");
+        form.reset();
+    } catch (err) {
+        window.tgfNotify(err.message, "error");
+    }
+});
+</script>
 {% endblock %}

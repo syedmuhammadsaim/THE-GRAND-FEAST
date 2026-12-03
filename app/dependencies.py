@@ -1,12 +1,25 @@
-"""Shared FastAPI dependencies."""
+"""Shared FastAPI dependencies for settings, storage, customer auth, and staff RBAC."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 from fastapi import Depends, Request
 
 from app.config import Settings, get_settings
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.permissions import UserRole
+from app.core.security import hash_token
 from app.models.customer import Customer
+from app.models.staff import StaffSession, StaffUser
+from app.services.catalog_service import CatalogService
+from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
+from app.services.upload_service import UploadService
+from app.storage.json_store import JsonStore
 from app.storage.registry import StorageManager
+from app.storage.repositories.base import JsonRepository
+
+STAFF_SESSION_COOKIE = "tgf_staff_session"
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -26,6 +39,21 @@ def get_customer_auth_service(
     return CustomerAuthService(settings)
 
 
+def get_catalog_service(settings: Settings = Depends(get_app_settings)) -> CatalogService:
+    """Provide CatalogService bound to the configured JSON data path."""
+    return CatalogService(settings)
+
+
+def get_content_service(settings: Settings = Depends(get_app_settings)) -> ContentService:
+    """Provide ContentService bound to the configured JSON data path."""
+    return ContentService(settings)
+
+
+def get_upload_service(settings: Settings = Depends(get_app_settings)) -> UploadService:
+    """Provide UploadService bound to the configured upload directory."""
+    return UploadService(settings)
+
+
 def get_optional_customer(
     request: Request,
     settings: Settings = Depends(get_app_settings),
@@ -43,3 +71,48 @@ def get_current_customer(
     if customer is None:
         raise UnauthorizedError("Please log in to continue.")
     return customer
+
+
+def get_optional_staff(
+    request: Request,
+    settings: Settings = Depends(get_app_settings),
+) -> StaffUser | None:
+    """Resolve authenticated staff member from staff session cookie if valid."""
+    raw_token = request.cookies.get(STAFF_SESSION_COOKIE)
+    if not raw_token:
+        return None
+    staff_dir = settings.data_path / "staff"
+    session_repo = JsonRepository(
+        JsonStore(staff_dir, "staff_sessions", filename="sessions.json"),
+        StaffSession,
+        id_prefix="stfs",
+    )
+    staff_repo = JsonRepository(
+        JsonStore(staff_dir, "staff", filename="records.json"),
+        StaffUser,
+        id_prefix="stf",
+    )
+    target_hash = hash_token(raw_token)
+    now = datetime.now(UTC)
+    for sess in session_repo.list_all():
+        if sess.token_hash == target_hash:
+            if sess.is_revoked or sess.expires_at <= now:
+                return None
+            staff = staff_repo.get_by_id(sess.staff_id)
+            if staff is None or not staff.is_active:
+                return None
+            return staff
+    return None
+
+
+def require_staff_roles(*allowed_roles: UserRole) -> Callable[..., StaffUser]:
+    """Dependency factory enforcing staff authentication and role authorization."""
+
+    def _checker(staff: StaffUser | None = Depends(get_optional_staff)) -> StaffUser:
+        if staff is None:
+            raise UnauthorizedError("Staff authentication required.")
+        if allowed_roles and staff.role not in allowed_roles:
+            raise ForbiddenError("Insufficient permissions for this operation.")
+        return staff
+
+    return _checker
