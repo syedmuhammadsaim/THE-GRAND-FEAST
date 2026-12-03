@@ -23,6 +23,7 @@ from app.services.kitchen_service import KitchenService
 from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 from app.services.payment_service import PaymentService
+from app.services.reporting_service import ReportingService
 from app.services.staff_auth_service import StaffAuthService
 from app.services.upload_service import UploadService
 from app.storage.json_store import JsonStore
@@ -114,6 +115,11 @@ def get_notification_service(
 ) -> NotificationService:
     """Provide NotificationService bound to the configured JSON data path."""
     return NotificationService(settings)
+
+
+def get_reporting_service(settings: Settings = Depends(get_app_settings)) -> ReportingService:
+    """Provide ReportingService bound to the configured JSON data path."""
+    return ReportingService(settings)
 
 
 def get_optional_customer(

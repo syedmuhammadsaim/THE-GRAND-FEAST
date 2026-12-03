@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="text-burgundy mb-0">Reports &amp; Analytics</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/api/reports/export/orders" class="btn btn-outline-burgundy btn-sm"><i class="bi bi-download me-1"></i> Orders CSV</a>
+        <a href="/api/reports/export/products" class="btn btn-outline-burgundy btn-sm"><i class="bi bi-download me-1"></i> Products CSV</a>
+        <a href="/api/reports/export/customers" class="btn btn-outline-burgundy btn-sm"><i class="bi bi-download me-1"></i> Customers CSV</a>
+        <a href="/api/reports/export/inventory" class="btn btn-outline-burgundy btn-sm"><i class="bi bi-download me-1"></i> Inventory CSV</a>
+        <button type="button" class="btn btn-burgundy btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Period ({{ sales.period }}) Revenue</div>
+            <div class="fs-4 fw-bold text-burgundy">PKR {{ "{:,}".format(sales.total_revenue_pkr) }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Orders in Period</div>
+            <div class="fs-4 fw-bold text-burgundy">{{ sales.order_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tgf-card p-3">
+            <div class="small text-muted">Average Order Value</div>
+            <div class="fs-4 fw-bold text-burgundy">PKR {{ "{:,}".format(sales.average_order_pkr) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="tgf-card p-4 h-100">
+            <h5 class="text-burgundy mb-3">Sales Trend (PKR)</h5>
+            <canvas id="salesChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="tgf-card p-4 h-100">
+            <h5 class="text-burgundy mb-3">Top Products</h5>
+            <div class="table-responsive">
+                <table class="table table-sm small mb-0">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for p in product_perf %}
+                        <tr>
+                            <td>{{ p.product_name }}</td>
+                            <td>{{ p.quantity_sold }}</td>
+                            <td>PKR {{ "{:,}".format(p.revenue_pkr) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">No sales recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const timeline = {{ sales.timeline | tojson }};
+const ctx = document.getElementById("salesChart");
+if (ctx) {
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: timeline.map(t => t.label),
+            datasets: [{
+                label: "Revenue (PKR)",
+                data: timeline.map(t => t.revenue_pkr),
+                backgroundColor: "#641E2B",
+                borderColor: "#D4A64A",
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+}
+</script>
+{% endblock %}

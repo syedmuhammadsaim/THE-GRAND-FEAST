@@ -31,6 +31,7 @@ from app.services.content_service import ContentService
 from app.services.customer_auth_service import CustomerAuthService
 from app.services.order_service import OrderService
 from app.services.payment_service import PaymentService
+from app.services.reporting_service import ReportingService
 from app.services.staff_auth_service import StaffAuthService
 from app.storage.registry import StorageManager
 
@@ -243,5 +244,34 @@ async def admin_system(
             ws=content_service.get_website_settings(),
             audit_logs=audit_service.list_logs(page=1, page_size=30).items,
             backups=manager.backup_service.list_backups(),
+        ),
+    )
+
+
+@router.get("/reports", response_class=HTMLResponse, response_model=None)
+async def admin_reports(
+    request: Request,
+    period: str = "monthly",
+    settings: Settings = Depends(get_app_settings),
+    staff: StaffUser | None = Depends(get_optional_staff),
+) -> HTMLResponse | RedirectResponse:
+    redir = _require_admin_page(staff)
+    if redir:
+        return redir
+    rep = ReportingService(settings)
+    return templates.TemplateResponse(
+        request,
+        "admin/reports.html",
+        _admin_ctx(
+            request,
+            settings,
+            staff,
+            "reports",
+            "Reports & Analytics",
+            sales=rep.sales_report(period=period),
+            order_rep=rep.order_report(),
+            product_perf=rep.product_performance()[:10],
+            payment_rep=rep.payment_report(),
+            coupon_rep=rep.coupon_report(),
         ),
     )

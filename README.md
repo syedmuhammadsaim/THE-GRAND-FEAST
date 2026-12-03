@@ -8,7 +8,7 @@ A full-stack Python-powered Restaurant Website & Management System built with **
 
 ## Project Status
 
-Currently at **Phase 10: Delivery and Notifications**.
+Currently at **Phase 11: Reports and Analytics**.
 
 - [x] Phase 1: Project Foundation and Architecture
 - [x] Phase 2: Brand and Frontend
@@ -20,7 +20,7 @@ Currently at **Phase 10: Delivery and Notifications**.
 - [x] Phase 8: Complete Admin Panel
 - [x] Phase 9: Inventory and Kitchen
 - [x] Phase 10: Delivery and Notifications
-- [ ] Phase 11: Reports and Analytics
+- [x] Phase 11: Reports and Analytics
 - [ ] Phase 12: Security and Complete QA
 - [ ] Phase 13: Production Release
 

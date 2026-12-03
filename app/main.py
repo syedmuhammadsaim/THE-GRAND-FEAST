@@ -26,6 +26,7 @@ from app.api.orders.routes import router as orders_api_router
 from app.api.orders.web import router as orders_web_router
 from app.api.payments.routes import router as payments_api_router
 from app.api.public import router as public_router
+from app.api.reports import router as reports_api_router
 from app.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging_config import configure_logging
@@ -99,6 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(delivery_api_router)
     app.include_router(delivery_web_router)
     app.include_router(notifications_api_router)
+    app.include_router(reports_api_router)
     app.include_router(customer_api_router)
     app.include_router(customer_web_router)
     app.include_router(cart_api_router)
